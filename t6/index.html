@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مطعم Mr.Pizza</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    body { font-family: 'Cairo', sans-serif; background-color: #f9fafb; touch-action: manipulation; }
+    .bg-pizza-orange { background-color: #e85d04; }
+    .text-pizza-orange { color: #e85d04; }
+    .hover\:bg-pizza-orange-dark:hover { background-color: #d94e00; }
+    .image-card { transition: transform 0.3s ease; }
+    .image-card:hover img { transform: scale(1.03); }
+    .whatsapp-float { position: fixed; bottom: 20px; right: 20px; z-index: 50; }
+    
+    /* تنسيق المودال */
+    #imageModal {
+        backdrop-filter: blur(5px);
+        user-select: none; /* منع تحديد النص أثناء السحب */
+    }
+    #modalImgContainer {
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        touch-action: none; 
+        position: relative;
+        z-index: 10;
+    }
+    #modalImg { 
+        transition: transform 0.1s ease-out; 
+        max-width: 100%; 
+        max-height: 85vh; 
+        object-fit: contain;
+        cursor: grab;
+        /* منع سحب الصورة كملف */
+        -webkit-user-drag: none;
+    }
+    #modalImg:active {
+        cursor: grabbing;
+    }
+    
+    /* أزرار التنقل */
+    .nav-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 70; /* رفعنا الطبقة لتكون فوق الصورة */
+        transition: background-color 0.3s;
+        border: 1px solid rgba(255,255,255,0.3);
+        outline: none;
+    }
+    .nav-btn:hover { background-color: rgba(232, 93, 4, 0.8); border-color: #e85d04; }
+    .nav-btn.prev { right: 10px; } 
+    .nav-btn.next { left: 10px; }
+    
+    body.modal-open { overflow: hidden; }
+</style>
+</head>
+<body class="text-gray-800">
+
+<!-- الهيدر -->
+<header class="bg-white shadow-sm fixed w-full top-0 z-40">
+  <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+      <!-- اللوجو (صورة) -->
+      <img src="img/logo.png" alt="Mr.Pizza Logo" class="w-14 h-14 object-contain">
+      <div>
+        <h1 class="text-xl font-bold text-gray-900">Mr.Pizza</h1>
+        <p class="text-xs text-gray-500">طعم البيتزا الأصلي</p>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <a href="https://wa.me/201097249524?text=مرحباً Mr.Pizza" target="_blank" class="bg-green-500 hover:bg-green-600 text-white w-10 h-10 rounded-full flex items-center justify-center transition shadow-md">
+        <i class="fa-brands fa-whatsapp text-lg"></i>
+      </a>
+      <a href="tel:01271673181" class="bg-pizza-orange hover:bg-pizza-orange-dark text-white w-10 h-10 rounded-full flex items-center justify-center transition shadow-md">
+        <i class="fa-solid fa-phone text-lg"></i>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="h-20"></div>
+
+<!-- زر واتساب ثابت -->
+<a href="https://wa.me/201097249524?text=أهلاً، أود تقديم طلب جديد" target="_blank" class="whatsapp-float flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white py-3 px-6 rounded-full shadow-lg transition-all duration-300 hover:scale-105">
+<i class="fa-brands fa-whatsapp text-2xl"></i>
+<span class="font-bold text-lg hidden md:inline">اطلب الآن عبر واتساب</span>
+<span class="font-bold text-lg md:hidden">اطلب الآن</span>
+</a>
+
+<!-- قسم الترحيب -->
+<section class="text-center py-8 px-4">
+<h2 class="text-3xl font-bold text-pizza-orange mb-2">قائمتنا الشهية</h2>
+<p class="text-gray-600 max-w-lg mx-auto">تصفح تشكيلتنا المميزة. اضغط على الصورة للتكبير، واسحب لليمين أو اليسار للتنقل.</p>
+</section>
+
+<!-- معرض الصور -->
+<main class="container mx-auto px-4 pb-24">
+    <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <!-- الصور -->
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/1.jpg" alt="منيو 1" class="w-full h-full object-cover"></div>
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/2.jpg" alt="منيو 2" class="w-full h-full object-cover"></div>
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/3.jpg" alt="منيو 3" class="w-full h-full object-cover"></div>
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/4.jpg" alt="منيو 4" class="w-full h-full object-cover"></div>
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/5.jpg" alt="منيو 5" class="w-full h-full object-cover"></div>
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/6.jpg" alt="منيو 6" class="w-full h-full object-cover"></div>
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/7.jpg" alt="منيو 7" class="w-full h-full object-cover"></div>
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/8.jpg" alt="منيو 8" class="w-full h-full object-cover"></div>
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/9.jpg" alt="منيو 9" class="w-full h-full object-cover"></div>
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/10.jpg" alt="منيو 10" class="w-full h-full object-cover"></div>
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/11.jpg" alt="منيو 11" class="w-full h-full object-cover"></div>
+        <div class="image-card relative overflow-hidden rounded-xl shadow-lg cursor-pointer aspect-[794/1123]"><img src="img/12.jpg" alt="منيو 12" class="w-full h-full object-cover"></div>
+    </div>
+</main>
+
+<!-- نافذة عرض الصور (Modal) -->
+<div id="imageModal" class="fixed inset-0 bg-black/95 z-[60] hidden flex-col transition-opacity duration-300">
+    
+    <!-- شريط علوي للإغلاق -->
+    <div class="absolute top-0 w-full p-4 flex justify-between items-center z-50 bg-gradient-to-b from-black/60 to-transparent">
+        <button onclick="closeModal()" class="text-white bg-white/20 hover:bg-white/30 rounded-full w-10 h-10 flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+        <span class="text-white text-sm opacity-80 font-bold" id="imageCounter">1 / 12</span>
+    </div>
+
+    <!-- أزرار التنقل (يمين/يسار) -->
+    <button class="nav-btn prev" onclick="prevImage(event)">
+        <i class="fa-solid fa-chevron-right text-xl"></i>
+    </button>
+    <button class="nav-btn next" onclick="nextImage(event)">
+        <i class="fa-solid fa-chevron-left text-xl"></i>
+    </button>
+
+    <!-- حاوية الصورة -->
+    <div id="modalImgContainer" class="flex-grow relative">
+        <img id="modalImg" src="" draggable="false" alt="صورة مكبرة">
+    </div>
+
+    <!-- أزرار التحكم في الزوم -->
+    <div class="absolute bottom-24 right-4 z-50 flex flex-col gap-3">
+        <button onclick="zoomIn()" class="w-12 h-12 bg-white text-gray-800 rounded-full shadow-lg flex items-center justify-center text-xl font-bold active:bg-gray-200">
+            <i class="fa-solid fa-plus"></i>
+        </button>
+        <button onclick="zoomOut()" class="w-12 h-12 bg-white text-gray-800 rounded-full shadow-lg flex items-center justify-center text-xl font-bold active:bg-gray-200">
+            <i class="fa-solid fa-minus"></i>
+        </button>
+        <button onclick="resetZoom()" class="w-12 h-12 bg-white text-gray-800 rounded-full shadow-lg flex items-center justify-center text-sm font-bold active:bg-gray-200">
+            <i class="fa-solid fa-rotate-right"></i>
+        </button>
+    </div>
+
+    <!-- زر الطلب السفلي -->
+    <div class="absolute bottom-0 w-full p-4 bg-gradient-to-t from-black/90 to-transparent z-50 text-center">
+        <a href="https://wa.me/201097249524?text=أهلاً، أود طلب هذا الصنف الموجود في الصورة" target="_blank" class="inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white py-3 px-8 rounded-full font-bold text-lg shadow-lg transition-all active:scale-95">
+            <i class="fa-brands fa-whatsapp text-xl"></i> 
+            <span>اطلب هذا الصنف</span>
+        </a>
+    </div>
+</div>
+
+<!-- الفوتر -->
+<footer class="bg-[#282828] text-white text-center py-6">
+    <p>© 2024 Mr.Pizza - طعم البيتزا الأصلي</p>
+    <div class="mt-3 flex justify-center gap-4 text-gray-400">
+        <a href="tel:01271673181" class="hover:text-pizza-orange"><i class="fa-solid fa-phone ml-1"></i> 01271673181</a>
+        <span>|</span>
+        <a href="https://wa.me/201097249524" class="hover:text-green-500"><i class="fa-brands fa-whatsapp ml-1"></i> 01097249524</a>
+    </div>
+</footer>
+
+<script>
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalContainer = document.getElementById('modalImgContainer');
+    const imageCounter = document.getElementById('imageCounter');
+    
+    // جمع كل روابط الصور
+    const imageCards = document.querySelectorAll('.image-card img');
+    const imageUrls = Array.from(imageCards).map(img => img.src);
+    let currentImageIndex = 0;
+
+    // ربط النقر
+    document.querySelectorAll('.image-card').forEach((card, index) => {
+        card.onclick = () => openModal(index);
+    });
+
+    let currentScale = 1;
+    let isDragging = false;
+    let startX, startY, translateX = 0, translateY = 0;
+    
+    // متغيرات الموبايل
+    let touchStartX = 0;
+    let touchEndX = 0;
+    let initialPinchDistance = 0;
+    let initialScale = 1;
+
+    // فتح المودال
+    function openModal(index) {
+        currentImageIndex = index;
+        updateModalImage();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.classList.add('modal-open');
+    }
+
+    function updateModalImage() {
+        resetZoom(); 
+        modalImg.src = imageUrls[currentImageIndex];
+        imageCounter.innerText = ${currentImageIndex + 1} / ${imageUrls.length};
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.classList.remove('modal-open');
+        setTimeout(() => modalImg.src = '', 200);
+    }
+
+    // التنقل
+    function nextImage(e) {
+        if(e) e.stopPropagation();
+        currentImageIndex = (currentImageIndex + 1) % imageUrls.length;
+        updateModalImage();
+    }
+
+    function prevImage(e) {
+        if(e) e.stopPropagation();
+        currentImageIndex = (currentImageIndex - 1 + imageUrls.length) % imageUrls.length;
+        updateModalImage();
+    }
+
+    // لوحة المفاتيح
+    document.addEventListener('keydown', (e) => {
+        if (modal.classList.contains('hidden')) return;
+        if (e.key === 'ArrowLeft') nextImage();
+        if (e.key === 'ArrowRight') prevImage();
+        if (e.key === 'Escape') closeModal();
+    });
+
+    // ---------------------------------------------------------
+    // تحديث مكان الصورة وحجمها
+    // ---------------------------------------------------------
+    function updateTransform() {
+        if (currentScale < 1) currentScale = 1;
+        if (currentScale > 4) currentScale = 4;
+        
+        if (currentScale === 1) {
+            translateX = 0;
+            translateY = 0;
+            modalImg.style.cursor = 'grab';
+        } else {
+            modalImg.style.cursor = 'grab';
+        }
+
+        modalImg.style.transform = translate(${translateX}px, ${translateY}px) scale(${currentScale});
+    }
+
+    function zoomIn() { currentScale += 0.5; updateTransform(); }
+    function zoomOut() { currentScale -= 0.5; updateTransform(); }
+    function resetZoom() { currentScale = 1; translateX = 0; translateY = 0; updateTransform(); }
+
+
+    // ---------------------------------------------------------
+    // التعامل الموحد مع الماوس واللمس (Unified Pointer Events)
+    // يدعم الموبايل + الماوس في اللابتوب
+    // ---------------------------------------------------------
+    
+    modalContainer.addEventListener('pointerdown', (e) => {
+        // إذا كان هناك أكثر من إصبع (بينش زوم) نترك التعامل لـ touch events
+        if (!e.isPrimary) return; 
+
+        isDragging = true;
+        
+        // حفظ مكان البداية
+        // للسحب (Pan) عند الزوم
+        if (currentScale > 1) {
+            startX = e.clientX - translateX;
+            startY = e.clientY - translateY;
+        } 
+        // للسحب (Swipe) لقلب الصورة (فقط عندما يكون الحجم طبيعي)
+        else {
+            startX = e.clientX;
+            startY = e.clientY;
+        }
+
+        modalImg.setPointerCapture(e.pointerId);
+        modalImg.style.cursor = 'grabbing';
+    });
+
+    modalContainer.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        e.preventDefault(); // منع تحديد النصوص أو سلوك المتصفح الافتراضي
+
+        if (currentScale > 1) {
+            // منطق التحريك (Pan) - للصورة المكبرة
+            translateX = e.clientX - startX;
+            translateY = e.clientY - startY;
+            updateTransform();
+        } 
+        else if (e.pointerType === 'mouse') {
+            // منطق سحب الماوس لقلب الصور (Visual Feedback)
+            const diff = e.clientX - startX;
+            modalImg.style.transform = translate(${diff}px, 0px) scale(1);
+        }
+    });
+
+    modalContainer.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        modalImg.style.cursor = 'grab';
+        
+        // إذا كنا في وضع الحجم الطبيعي (Scale 1)، نتحقق هل المستخدم قام بالسحب لقلب الصورة؟
+        if (currentScale === 1) {
+            const diffX = e.clientX - startX;
+            const threshold = 50; // المسافة المطلوبة لاعتبارها سحبة
+
+            // التحقق من أن السحب أفقي وليس مجرد نقرة خطأ
+            if (Math.abs(diffX) > threshold) {
+                if (diffX > 0) prevImage(); // سحب لليمين -> الصورة السابقة
+                else nextImage(); // سحب لليسار -> الصورة التالية
+            } else {
+                // إذا كانت المسافة قصيرة، نعيد الصورة لمكانها
+                updateTransform();
+            }
+        }
+    });
+
+    // ---------------------------------------------------------
+    // أحداث اللمس الخاصة بالـ Pinch Zoom (إصبعين)
+    // ---------------------------------------------------------
+    
+    modalContainer.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+            initialPinchDistance = Math.hypot(
+                e.touches[0].pageX - e.touches[1].pageX,
+                e.touches[0].pageY - e.touches[1].pageY
+            );
+            initialScale = currentScale;
+        }
+    });
+
+    modalContainer.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2) {
+            e.preventDefault();
+            const currentDistance = Math.hypot(
+                e.touches[0].pageX - e.touches[1].pageX,
+                e.touches[0].pageY - e.touches[1].pageY
+            );
+            if (initialPinchDistance > 0) {
+                const scaleChange = currentDistance / initialPinchDistance;
+                currentScale = initialScale * scaleChange;
+                updateTransform();
+            }
+        }
+    });
+    
+    modalContainer.addEventListener('touchend', (e) => {
+         if (e.changedTouches.length === 1 && currentScale === 1) {
+             // Pointer events handle this
+         }
+    });
+
+    // زوم بعجلة الماوس
+    modalContainer.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (e.deltaY < 0) currentScale += 0.2;
+        else currentScale -= 0.2;
+        updateTransform();
+    });
+
+    // إغلاق عند النقر في الخلفية السوداء
+    modalContainer.addEventListener('click', (e) => {
+        if (e.target === modalContainer && !isDragging) {
+            closeModal();
+        }
+    });
+
+</script>
+
+</body>
+</html>
